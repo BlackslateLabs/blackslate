@@ -16,10 +16,14 @@
 
 html {
   background: var(--color-slate);
+  /* Keep the scrollbar's space reserved even while the intro locks scrolling,
+     so layout (and ScrollTrigger's pin widths) don't change when it unlocks. */
+  scrollbar-gutter: stable;
 }
 
 body {
   @apply bg-slate font-sans text-chalk antialiased;
+  overflow-x: clip;
 }
 
 /* Board grain: fixed noise over everything, never blocks input. */
