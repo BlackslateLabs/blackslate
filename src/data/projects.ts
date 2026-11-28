@@ -27,11 +27,10 @@ export const projects: Project[] = [
 
 export type Member = {
   name: string
-  role?: string
   links: { label: string; href: string }[]
 }
 
 export const team: Member[] = [
-  { name: 'Suparno Saha', links: [{ label: 'GitHub', href: 'https://github.com/letsbecool9792' }] },
-  { name: 'Priyanshu Saha', links: [] },
+  { name: 'Suparno Saha', links: [{ label: 'suparno.me', href: 'https://suparno.me' }] },
+  { name: 'Priyanshu Saha', links: [{ label: 'GitHub', href: 'https://github.com/Kai-972' }] },
 ]
