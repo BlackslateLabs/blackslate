@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* Design tokens — filled in once a design language is picked. */
+@theme {
+  --color-bg: #111315;
+  --color-fg: #ECEAE4;
+  --color-muted: #A3A8AE;
+  --color-accent: #FF5A1F;
+}
+
+body {
+  @apply bg-bg text-fg antialiased;
+}
