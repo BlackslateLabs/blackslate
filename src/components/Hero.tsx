@@ -3,9 +3,10 @@ import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { scratchSet, scratchStart, scratchStop, tap, unlock, whoosh } from '../lib/chalkAudio'
 import { burst } from '../lib/dust'
-import { introPlayed, setIntroPhase, useIntroPhase } from '../lib/intro'
+import { consumeReplay, introPlayed, onReplay, replayRequested, setIntroPhase, useIntroPhase } from '../lib/intro'
 import { lockScroll, scrollToHash } from '../lib/scroll'
 import { DrawBoard, type DrawBoardHandle } from './DrawBoard'
+import { Eraser } from './Eraser'
 import { LOGO_STROKES } from '../data/logo'
 
 gsap.registerPlugin(DrawSVGPlugin)
@@ -15,7 +16,8 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
 
 export function Hero() {
   const phase = useIntroPhase()
-  const [gate, setGate] = useState(() => !introPlayed())
+  // A pending replay (footer clicked on another page) skips the gate: sound is already unlocked.
+  const [gate, setGate] = useState(() => !introPlayed() && !replayRequested())
   const [fine] = useState(() => matchMedia('(pointer: fine)').matches)
   const [drawMode, setDrawMode] = useState(fine)
   const [drawn, setDrawn] = useState(false)
@@ -32,7 +34,7 @@ export function Hero() {
 
   // Every page load starts behind the gate; client navigation home does not.
   useLayoutEffect(() => {
-    if (introPlayed()) return
+    if (introPlayed() || replayRequested()) return
     setIntroPhase('gate')
     lockScroll(true)
     gsap.set(pathRefs.current, { drawSVG: '0%' })
@@ -59,23 +61,9 @@ export function Hero() {
     return m ? new DOMPoint(pt.x, pt.y).matrixTransform(m) : null
   }
 
-  const begin = () => {
-    unlock()
-    if (reducedMotion()) {
-      tap()
-      finish()
-      return
-    }
-    setIntroPhase('drawing')
+  /** Steps 2 and 3: logo stroke by stroke, then the wordmark. Appended to tl. */
+  const drawLogo = (tl: gsap.core.Timeline) => {
     const paths = pathRefs.current.filter((p): p is SVGPathElement => !!p)
-    const tl = gsap.timeline({ onComplete: finish })
-    tlRef.current = tl
-
-    // 1. The eraser wipes the gate away.
-    tl.call(() => whoosh(0.6))
-    tl.fromTo(eraserRef.current, { xPercent: -120, left: '0%' }, { left: '100%', xPercent: 20, duration: 0.6, ease: 'power2.inOut' }, '<')
-    tl.fromTo(gateRef.current, { clipPath: 'inset(0 0 0 0%)' }, { clipPath: 'inset(0 0 0 100%)', duration: 0.6, ease: 'power2.inOut' }, '<')
-    tl.call(() => setGate(false))
 
     // 2. The logo, stroke by stroke, with the scratch following the chalk.
     paths.forEach((p, i) => {
@@ -121,6 +109,48 @@ export function Hero() {
     tl.fromTo(labsRef.current, { autoAlpha: 0, y: 10, rotate: -8 }, { autoAlpha: 1, y: 0, rotate: -4, duration: 0.35, ease: 'back.out(3)', onStart: () => tap(0.8) }, '+=0.05')
     tl.to(extrasRef.current, { autoAlpha: 1, duration: 0.6 }, '+=0.2')
   }
+
+  const begin = () => {
+    unlock()
+    if (reducedMotion()) {
+      tap()
+      finish()
+      return
+    }
+    setIntroPhase('drawing')
+    const tl = gsap.timeline({ onComplete: finish })
+    tlRef.current = tl
+
+    // 1. The eraser wipes the gate away.
+    tl.call(() => whoosh(0.6))
+    tl.fromTo(eraserRef.current, { xPercent: -120, left: '0%' }, { left: '100%', xPercent: 20, duration: 0.6, ease: 'power2.inOut' }, '<')
+    tl.fromTo(gateRef.current, { clipPath: 'inset(0 0 0 0%)' }, { clipPath: 'inset(0 0 0 100%)', duration: 0.6, ease: 'power2.inOut' }, '<')
+    tl.call(() => setGate(false))
+    drawLogo(tl)
+  }
+
+  // "wipe clean, start again": the board is already blank (the footer's eraser
+  // covered it), so reset the drawing and play it again without the gate.
+  useEffect(() => {
+    const replay = () => {
+      if (!consumeReplay()) return
+      tlRef.current?.kill()
+      boardRef.current?.clear()
+      if (reducedMotion()) return finish()
+      setIntroPhase('drawing')
+      lockScroll(true)
+      gsap.set(pathRefs.current, { drawSVG: '0%' })
+      gsap.set(wordRef.current, { clipPath: 'inset(-20% 100% -20% 0)' })
+      gsap.set([labsRef.current, extrasRef.current], { autoAlpha: 0 })
+      const tl = gsap.timeline({ onComplete: finish, delay: 0.35 })
+      tlRef.current = tl
+      drawLogo(tl)
+    }
+    replay()
+    return onReplay(replay)
+    // drawLogo and finish only touch refs and stable setters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const onStroke = useCallback(() => setDrawn(true), [])
   const live = phase === 'done'
@@ -199,11 +229,7 @@ export function Hero() {
         <div ref={eraserRef} aria-hidden="true" className="pointer-events-none fixed top-1/2 z-[51] -translate-y-1/2" style={{ left: '-30%' }}>
           {/* Smeared chalk the eraser leaves in its wake. */}
           <div className="absolute top-1/2 right-[60%] h-56 w-[60vw] -translate-y-1/2 bg-gradient-to-r from-transparent to-chalk/10 blur-xl" />
-          <div className="relative flex h-48 w-28 -rotate-6 flex-row overflow-hidden rounded-lg shadow-[0_20px_40px_rgb(0_0_0/0.45)]">
-            <div className="w-2/5 bg-gradient-to-b from-[#A06B40] to-[#7A4E2C]" />
-            <div className="flex-1 bg-[repeating-linear-gradient(90deg,#4A4F56_0_2px,#3E4249_2px_5px)]" />
-            <div className="w-1.5 bg-chalk/40" />
-          </div>
+          <Eraser />
         </div>
       )}
     </section>
