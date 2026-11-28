@@ -23,20 +23,20 @@ function readMuted() {
 }
 
 /**
- * Stick-slip: chalk catches and releases on the board in tiny clicks. Sparse,
- * rounded clicks (no loud spikes) keep it from sounding harsh.
+ * Stick-slip: chalk catches and releases on the board in tiny clicks.
+ * Medium density, with the loudest clicks capped so it never gets spiky.
  */
 function makeClicks(c: AudioContext) {
   const len = c.sampleRate * 2
   const buf = c.createBuffer(1, len, c.sampleRate)
   const data = buf.getChannelData(0)
-  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.015
-  const p = 170 / c.sampleRate
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.035
+  const p = 340 / c.sampleRate
   for (let i = 0; i < len; i++) {
     if (Math.random() >= p) continue
-    const a = 0.25 + Math.random() * 0.6
-    const n = 30 + Math.floor(Math.random() * 40)
-    for (let k = 0; k < n && i + k < len; k++) data[i + k] += (Math.random() * 2 - 1) * a * Math.exp(-k / (n / 3))
+    const a = 0.25 + Math.random() * 0.75
+    const n = 25 + Math.floor(Math.random() * 45)
+    for (let k = 0; k < n && i + k < len; k++) data[i + k] += (Math.random() * 2 - 1) * a * Math.exp(-k / (n / 3.5))
   }
   return buf
 }
@@ -83,7 +83,7 @@ export function subscribeMuted(l: () => void) {
 
 // ---------- scratch: a continuous voice driven by stroke speed ----------
 
-type Scratch = { src: AudioBufferSourceNode; gain: GainNode }
+type Scratch = { src: AudioBufferSourceNode; grit: BiquadFilterNode; gain: GainNode }
 let scratch: Scratch | null = null
 
 function filter(c: AudioContext, type: BiquadFilterType, freq: number, q: number) {
@@ -94,9 +94,15 @@ function filter(c: AudioContext, type: BiquadFilterType, freq: number, q: number
   return f
 }
 
+function level(c: AudioContext, value: number) {
+  const g = c.createGain()
+  g.gain.value = value
+  return g
+}
+
 /**
- * Two paths from the same clicks: a low, resonant "body" (the hollow board)
- * and a quiet, rolled-off top (the chalk itself).
+ * Three bands from the same clicks: a low resonant "body" (the hollow board),
+ * a coarse mid "grit" that rises with speed, and a quieter bright top.
  */
 export function scratchStart() {
   if (!ctx || !master || !clicks || scratch) return
@@ -105,18 +111,16 @@ export function scratchStart() {
   src.loop = true
   const gain = ctx.createGain()
   gain.gain.value = 0
+  const mix = filter(ctx, 'lowpass', 4500, 0.7)
 
-  const body = ctx.createGain()
-  body.gain.value = 2
-  src.connect(filter(ctx, 'bandpass', 300, 3.5)).connect(body).connect(gain)
+  src.connect(filter(ctx, 'bandpass', 320, 4)).connect(level(ctx, 1.8)).connect(mix)
+  const grit = filter(ctx, 'bandpass', 1100, 0.8)
+  src.connect(grit).connect(level(ctx, 1)).connect(mix)
+  src.connect(filter(ctx, 'bandpass', 1800, 1.2)).connect(level(ctx, 0.35)).connect(mix)
 
-  const top = ctx.createGain()
-  top.gain.value = 0.4
-  src.connect(filter(ctx, 'bandpass', 1400, 0.9)).connect(filter(ctx, 'lowpass', 2600, 0.7)).connect(top).connect(gain)
-
-  gain.connect(filter(ctx, 'lowpass', 3200, 0.7)).connect(master)
+  mix.connect(gain).connect(master)
   src.start(0, Math.random() * 1.5)
-  scratch = { src, gain }
+  scratch = { src, grit, gain }
 }
 
 /** intensity 0..1, usually derived from pointer or tween speed. */
@@ -124,9 +128,10 @@ export function scratchSet(intensity: number) {
   if (!ctx || !scratch) return
   const i = Math.max(0, Math.min(1, intensity))
   const t = ctx.currentTime
-  scratch.gain.gain.setTargetAtTime(i * 0.75, t, 0.02)
-  // Faster strokes play the clicks faster: denser and slightly brighter.
-  scratch.src.playbackRate.setTargetAtTime(0.75 + i * 0.4, t, 0.04)
+  scratch.gain.gain.setTargetAtTime(i * 0.8, t, 0.02)
+  // Faster strokes play the clicks faster and push the grit up.
+  scratch.src.playbackRate.setTargetAtTime(0.65 + i * 0.5, t, 0.04)
+  scratch.grit.frequency.setTargetAtTime(900 + i * 700, t, 0.05)
 }
 
 export function scratchStop() {
