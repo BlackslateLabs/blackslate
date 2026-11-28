@@ -24,7 +24,11 @@ export function startSmoothScroll() {
 export function lockScroll(locked: boolean) {
   document.documentElement.style.overflow = locked ? 'hidden' : ''
   if (locked) lenis?.stop()
-  else lenis?.start()
+  else {
+    lenis?.start()
+    // Pins were measured while scrolling was locked; measure again now.
+    requestAnimationFrame(() => ScrollTrigger.refresh())
+  }
 }
 
 export function scrollToHash(hash: string) {
