@@ -1,16 +1,23 @@
 import { Link } from 'react-router'
 import type { Project } from '../data/projects'
 
-export function ProjectCard({ project }: { project: Project }) {
+// Placeholder card: replaced by the scroll-driven chalk scenes in the next step.
+export function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
     <article className="flex flex-col gap-4">
-      <div className="aspect-video rounded bg-white/5" aria-hidden />
-      <p className="text-xs uppercase tracking-widest text-muted">{project.tags.join(' · ')}</p>
-      <h3 className="text-3xl font-bold">
-        <Link to={`/projects/${project.slug}`} className="hover:underline">{project.name}</Link>
-      </h3>
-      <p className="text-muted">{project.tagline}</p>
-      <a href={project.url} className="font-bold text-accent hover:underline">
+      <div className="flex aspect-video items-center justify-center rounded border-2 border-dashed border-slate-line font-hand text-2xl text-dust" aria-hidden>
+        scene {String(index + 1).padStart(2, '0')}
+      </div>
+      <p className="font-hand text-2xl text-chalk-yellow">
+        {String(index + 1).padStart(2, '0')} · {project.tags.join(' · ')}
+      </p>
+      <h2 className="font-display text-4xl font-semibold">
+        <Link to={`/projects/${project.slug}`} className="hover:underline">
+          {project.name}
+        </Link>
+      </h2>
+      <p className="text-dust">{project.tagline}</p>
+      <a href={project.url} className="font-semibold underline underline-offset-4 hover:text-chalk-yellow">
         {new URL(project.url).host} →
       </a>
     </article>

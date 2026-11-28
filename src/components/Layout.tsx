@@ -1,22 +1,66 @@
-import { Link, Outlet } from 'react-router'
+import { useEffect } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import { useIntroPhase } from '../lib/intro'
+import { scrollToHash, startSmoothScroll } from '../lib/scroll'
+import { ChalkCursor } from './ChalkCursor'
+import { ChalkFilter } from './ChalkFilter'
+import { DustLayer } from './DustLayer'
+import { Logo } from './Logo'
+import { MuteToggle } from './MuteToggle'
 
 const YEAR = new Date().getFullYear()
 
 export function Layout() {
+  const phase = useIntroPhase()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => startSmoothScroll(), [])
+  useEffect(() => window.scrollTo(0, 0), [pathname])
+
+  const goWork = () => {
+    if (pathname === '/') scrollToHash('#work')
+    else {
+      navigate('/')
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollToHash('#work')))
+    }
+  }
+
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-6">
-      <nav className="flex items-center justify-between py-6">
-        <Link to="/" className="text-xl font-bold">blackslate</Link>
-        <div className="flex gap-6 text-sm">
-          <Link to="/#projects">Projects</Link>
-          <Link to="/about">About</Link>
-          <a href="https://github.com/BlackslateLabs">GitHub</a>
+    <div className="grain flex min-h-screen flex-col">
+      <ChalkFilter />
+      <DustLayer />
+      <ChalkCursor />
+
+      <nav
+        className={`fixed inset-x-0 top-0 z-40 flex items-center justify-between px-6 py-4 transition-opacity duration-700 md:px-10 ${phase === 'done' ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+      >
+        <Link to="/" className="chalk flex min-h-11 items-center gap-2 font-display text-xl font-semibold">
+          <Logo className="h-7 w-7" title="" aria-hidden="true" />
+          blackslate
+        </Link>
+        <div className="flex items-center gap-2 text-sm font-medium md:gap-6">
+          <button type="button" onClick={goWork} className="min-h-11 px-2 hover:text-chalk-yellow">
+            Work
+          </button>
+          <Link to="/about" className="flex min-h-11 items-center px-2 hover:text-chalk-yellow">
+            About
+          </Link>
+          <a href="https://github.com/BlackslateLabs" className="hidden min-h-11 items-center px-2 hover:text-chalk-yellow sm:flex">
+            GitHub
+          </a>
+          <MuteToggle />
         </div>
       </nav>
+
       <main className="flex-1">
         <Outlet />
       </main>
-      <footer className="py-6 text-xs text-muted">© {YEAR} Blackslate Labs</footer>
+
+      <footer className="mx-auto flex w-full max-w-6xl justify-between px-6 py-8 text-xs text-dust">
+        <span>© {YEAR} Blackslate Labs</span>
+        <span className="font-hand text-lg">wipe clean, start again.</span>
+      </footer>
     </div>
   )
 }
