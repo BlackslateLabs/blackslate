@@ -7,6 +7,8 @@ import { ChalkFilter } from './ChalkFilter'
 import { DustLayer } from './DustLayer'
 import { Logo } from './Logo'
 import { MuteToggle } from './MuteToggle'
+import { WipeClean } from './WipeClean'
+import { unlock } from '../lib/chalkAudio'
 
 const YEAR = new Date().getFullYear()
 
@@ -16,8 +18,20 @@ export function Layout() {
   const navigate = useNavigate()
 
   useEffect(() => startSmoothScroll(), [])
+  // Landing anywhere but home skips the gate, so unlock sound on the first interaction instead.
   useEffect(() => {
-    if (!hash) return window.scrollTo(0, 0)
+    window.addEventListener('pointerdown', unlock, { once: true })
+    window.addEventListener('keydown', unlock, { once: true })
+    return () => {
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [])
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0)
+      return
+    }
     // Let the new page mount (and pin its scenes) before measuring.
     const id = requestAnimationFrame(() => requestAnimationFrame(() => scrollToHash(hash)))
     return () => cancelAnimationFrame(id)
@@ -56,9 +70,9 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <footer className="mx-auto flex w-full max-w-6xl justify-between px-6 py-8 text-xs text-dust">
+      <footer className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-8 text-xs text-dust">
         <span>© {YEAR} Blackslate Labs</span>
-        <span className="font-hand text-lg">wipe clean, start again.</span>
+        <WipeClean />
       </footer>
     </div>
   )
