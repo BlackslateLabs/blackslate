@@ -27,3 +27,32 @@ export function useIntroPhase() {
     () => phase,
   )
 }
+
+// ---------- replay ("wipe clean, start again") ----------
+
+let replayPending = false
+const replayListeners = new Set<() => void>()
+
+/** Ask the hero to redraw itself. It picks this up on its next mount or immediately if mounted. */
+export function requestReplay() {
+  replayPending = true
+  replayListeners.forEach((l) => l())
+}
+
+export function replayRequested() {
+  return replayPending
+}
+
+/** Returns true once per request. */
+export function consumeReplay() {
+  const was = replayPending
+  replayPending = false
+  return was
+}
+
+export function onReplay(l: () => void) {
+  replayListeners.add(l)
+  return () => {
+    replayListeners.delete(l)
+  }
+}
