@@ -2,7 +2,7 @@ import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import { burst } from '../lib/dust'
 import { scratchSet, scratchStart, scratchStop, unlock, whoosh } from '../lib/chalkAudio'
 
-export type DrawBoardHandle = { erase: () => void }
+export type DrawBoardHandle = { erase: () => void; clear: () => void }
 
 type Props = {
   ref?: Ref<DrawBoardHandle>
@@ -33,6 +33,10 @@ export function DrawBoard({ ref, enabled, onStroke }: Props) {
   const erasing = useRef(false)
 
   useImperativeHandle(ref, () => ({
+    clear() {
+      const cv = canvasRef.current
+      cv?.getContext('2d')?.clearRect(0, 0, cv.width, cv.height)
+    },
     erase() {
       const cv = canvasRef.current
       const c = cv?.getContext('2d')
