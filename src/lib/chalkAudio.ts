@@ -8,7 +8,7 @@ const MUTE_KEY = 'bs-muted'
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
-let crackle: AudioBuffer | null = null
+let clicks: AudioBuffer | null = null
 let soft: AudioBuffer | null = null
 
 let muted = readMuted()
@@ -22,16 +22,21 @@ function readMuted() {
   }
 }
 
-/** White noise whose loudness jumps every few ms: the grain of chalk on slate. */
-function makeCrackle(c: AudioContext) {
+/**
+ * Stick-slip: chalk catches and releases on the board in tiny clicks. Sparse,
+ * rounded clicks (no loud spikes) keep it from sounding harsh.
+ */
+function makeClicks(c: AudioContext) {
   const len = c.sampleRate * 2
   const buf = c.createBuffer(1, len, c.sampleRate)
   const data = buf.getChannelData(0)
-  const grain = Math.floor(c.sampleRate * 0.003)
-  let amp = 1
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.015
+  const p = 170 / c.sampleRate
   for (let i = 0; i < len; i++) {
-    if (i % grain === 0) amp = Math.random() < 0.06 ? 1.6 : 0.25 + Math.random() * 0.75
-    data[i] = (Math.random() * 2 - 1) * amp
+    if (Math.random() >= p) continue
+    const a = 0.25 + Math.random() * 0.6
+    const n = 30 + Math.floor(Math.random() * 40)
+    for (let k = 0; k < n && i + k < len; k++) data[i + k] += (Math.random() * 2 - 1) * a * Math.exp(-k / (n / 3))
   }
   return buf
 }
@@ -49,8 +54,8 @@ export function unlock() {
     ctx = new AudioContext()
     master = ctx.createGain()
     master.gain.value = muted ? 0 : 1
-    master.connect(ctx.destination)
-    crackle = makeCrackle(ctx)
+    master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination)
+    clicks = makeClicks(ctx)
     soft = makeSoft(ctx)
   }
   if (ctx.state === 'suspended') void ctx.resume()
@@ -78,27 +83,40 @@ export function subscribeMuted(l: () => void) {
 
 // ---------- scratch: a continuous voice driven by stroke speed ----------
 
-type Scratch = { src: AudioBufferSourceNode; band: BiquadFilterNode; gain: GainNode }
+type Scratch = { src: AudioBufferSourceNode; gain: GainNode }
 let scratch: Scratch | null = null
 
+function filter(c: AudioContext, type: BiquadFilterType, freq: number, q: number) {
+  const f = c.createBiquadFilter()
+  f.type = type
+  f.frequency.value = freq
+  f.Q.value = q
+  return f
+}
+
+/**
+ * Two paths from the same clicks: a low, resonant "body" (the hollow board)
+ * and a quiet, rolled-off top (the chalk itself).
+ */
 export function scratchStart() {
-  if (!ctx || !master || !crackle || scratch) return
+  if (!ctx || !master || !clicks || scratch) return
   const src = ctx.createBufferSource()
-  src.buffer = crackle
+  src.buffer = clicks
   src.loop = true
-  src.loopStart = Math.random()
-  const band = ctx.createBiquadFilter()
-  band.type = 'bandpass'
-  band.frequency.value = 2600
-  band.Q.value = 0.9
-  const hp = ctx.createBiquadFilter()
-  hp.type = 'highpass'
-  hp.frequency.value = 700
   const gain = ctx.createGain()
   gain.gain.value = 0
-  src.connect(band).connect(hp).connect(gain).connect(master)
+
+  const body = ctx.createGain()
+  body.gain.value = 2
+  src.connect(filter(ctx, 'bandpass', 300, 3.5)).connect(body).connect(gain)
+
+  const top = ctx.createGain()
+  top.gain.value = 0.4
+  src.connect(filter(ctx, 'bandpass', 1400, 0.9)).connect(filter(ctx, 'lowpass', 2600, 0.7)).connect(top).connect(gain)
+
+  gain.connect(filter(ctx, 'lowpass', 3200, 0.7)).connect(master)
   src.start(0, Math.random() * 1.5)
-  scratch = { src, band, gain }
+  scratch = { src, gain }
 }
 
 /** intensity 0..1, usually derived from pointer or tween speed. */
@@ -106,8 +124,9 @@ export function scratchSet(intensity: number) {
   if (!ctx || !scratch) return
   const i = Math.max(0, Math.min(1, intensity))
   const t = ctx.currentTime
-  scratch.gain.gain.setTargetAtTime(i * 0.32 * (0.75 + Math.random() * 0.5), t, 0.015)
-  scratch.band.frequency.setTargetAtTime(1600 + i * 2800 + Math.random() * 400, t, 0.03)
+  scratch.gain.gain.setTargetAtTime(i * 0.75, t, 0.02)
+  // Faster strokes play the clicks faster: denser and slightly brighter.
+  scratch.src.playbackRate.setTargetAtTime(0.75 + i * 0.4, t, 0.04)
 }
 
 export function scratchStop() {
