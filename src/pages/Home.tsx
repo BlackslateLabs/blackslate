@@ -1,16 +1,20 @@
 import { Hero } from '../components/Hero'
-import { ProjectCard } from '../components/ProjectCard'
+import { CgsScene } from '../components/scenes/CgsScene'
+import { LdgbScene } from '../components/scenes/LdgbScene'
 import { projects } from '../data/projects'
+
+const SCENES = { ldgb: LdgbScene, cgs: CgsScene } as const
 
 export function Home() {
   return (
     <>
       <Hero />
-      <section id="work" className="mx-auto grid max-w-6xl gap-16 px-6 py-32 md:grid-cols-2">
-        {projects.map((p, i) => (
-          <ProjectCard key={p.slug} project={p} index={i} />
-        ))}
-      </section>
+      <div id="work">
+        {projects.map((p, i) => {
+          const Scene = SCENES[p.slug as keyof typeof SCENES]
+          return Scene ? <Scene key={p.slug} project={p} index={i} /> : null
+        })}
+      </div>
     </>
   )
 }
