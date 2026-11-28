@@ -12,19 +12,18 @@ const YEAR = new Date().getFullYear()
 
 export function Layout() {
   const phase = useIntroPhase()
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   const navigate = useNavigate()
 
   useEffect(() => startSmoothScroll(), [])
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  useEffect(() => {
+    if (!hash) return window.scrollTo(0, 0)
+    // Let the new page mount (and pin its scenes) before measuring.
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => scrollToHash(hash)))
+    return () => cancelAnimationFrame(id)
+  }, [pathname, hash])
 
-  const goWork = () => {
-    if (pathname === '/') scrollToHash('#work')
-    else {
-      navigate('/')
-      requestAnimationFrame(() => requestAnimationFrame(() => scrollToHash('#work')))
-    }
-  }
+  const goWork = () => (pathname === '/' ? scrollToHash('#work') : navigate('/#work'))
 
   return (
     <div className="grain flex min-h-screen flex-col">
