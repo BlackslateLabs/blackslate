@@ -4,6 +4,7 @@ export type Project = {
   tagline: string
   url: string
   tags: string[]
+  repo?: string
 }
 
 export const projects: Project[] = [
@@ -13,6 +14,7 @@ export const projects: Project[] = [
     tagline: 'Live 1v1 crowd-cannon duels with hidden gates and real stakes on Solana.',
     url: 'https://ldgb.blackslate.me',
     tags: ['Solana', 'MagicBlock', '1v1'],
+    repo: 'https://github.com/BlackslateLabs/lil-dudes-go-brr',
   },
   {
     slug: 'cgs',
@@ -23,4 +25,13 @@ export const projects: Project[] = [
   },
 ]
 
-export const team = ['Suparno Saha', 'Priyanshu Saha']
+export type Member = {
+  name: string
+  role?: string
+  links: { label: string; href: string }[]
+}
+
+export const team: Member[] = [
+  { name: 'Suparno Saha', links: [{ label: 'GitHub', href: 'https://github.com/letsbecool9792' }] },
+  { name: 'Priyanshu Saha', links: [] },
+]
