@@ -26,6 +26,7 @@ export function CgsScene({ project, index }: { project: Project; index: number }
     gsap.set(q('.info-item, .info-head'), { autoAlpha: 0, y: 16 })
     gsap.set(q('.note-text'), { autoAlpha: 0 })
     gsap.set(q('.browser-g'), { autoAlpha: 0 })
+    gsap.set(q('.shot'), { autoAlpha: 0 })
 
     // Act 1: the mark, the shelf, the games on it.
     draw('.saturn', 0.9, 0, 0.3)
@@ -51,12 +52,15 @@ export function CgsScene({ project, index }: { project: Project; index: number }
     const browser = tl.duration()
     draw('.browser', 0.9, undefined, 0.15)
     tl.fromTo(q('.ball'), { x: 0, y: 0, autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 })
-    tl.to(q('.ball'), { x: 230, duration: 1.6, ease: 'none' })
-    tl.to(q('.ball'), { keyframes: { y: [0, 150, 0, 150, 0, 150, 0], easeEach: 'sine.inOut' }, duration: 1.6, ease: 'none' }, '<')
+    tl.to(q('.ball'), { x: 300, duration: 1.6, ease: 'none' })
+    tl.to(q('.ball'), { keyframes: { y: [0, 148, 0, 148, 0, 148, 0], easeEach: 'sine.inOut' }, duration: 1.6, ease: 'none' }, '<')
     tl.call(() => tap(0.6), [], '<0.4')
     tl.call(() => tap(0.6), [], '<0.53')
     tl.call(() => tap(0.6), [], '<0.53')
-    tl.to(q('.info-item'), { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.12 }, '-=0.6')
+    // ...and the sketch becomes the real thing: Deadzone running in a CGS tab.
+    tl.to(q('.ball'), { autoAlpha: 0, duration: 0.2 })
+    tl.to(q('.shot'), { autoAlpha: 1, duration: 0.6 }, '<')
+    tl.to(q('.info-item'), { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.12 }, '-=0.3')
     tl.to({}, { duration: 0.6 })
 
     return {
@@ -95,16 +99,27 @@ export function CgsScene({ project, index }: { project: Project; index: number }
               ))}
             </g>
             <g className="browser-g">
-              <rect className="browser" x="220" y="50" width="360" height="300" rx="10" strokeWidth="3" />
-              <path className="browser" d="M220 86 L580 86" strokeWidth="2" />
-              <circle className="browser" cx="242" cy="68" r="5" strokeWidth="2" />
-              <circle className="browser" cx="260" cy="68" r="5" strokeWidth="2" />
-              <circle className="browser" cx="278" cy="68" r="5" strokeWidth="2" />
-              <path className="browser" d="M300 68 L540 68" stroke="#B9C2BC" strokeWidth="1.5" strokeDasharray="0" />
-              <path className="browser" d="M250 330 C350 327 450 333 550 330" strokeWidth="2.5" />
-              <circle className="ball" cx="270" cy="170" r="11" fill="#F4D35E" stroke="#F4D35E" strokeWidth="2" opacity="0" />
+              {/* A 16:10 window so the real screenshot fits it exactly. */}
+              <rect className="browser" x="200" y="36" width="400" height="290" rx="10" strokeWidth="3" />
+              <path className="browser" d="M200 72 L600 72" strokeWidth="2" />
+              <circle className="browser" cx="222" cy="54" r="5" strokeWidth="2" />
+              <circle className="browser" cx="240" cy="54" r="5" strokeWidth="2" />
+              <circle className="browser" cx="258" cy="54" r="5" strokeWidth="2" />
+              <path className="browser" d="M280 54 L570 54" stroke="#B9C2BC" strokeWidth="1.5" />
+              <path className="browser" d="M230 310 C330 307 450 313 570 310" strokeWidth="2.5" />
+              <circle className="ball" cx="245" cy="150" r="11" fill="#F4D35E" stroke="#F4D35E" strokeWidth="2" opacity="0" />
             </g>
           </svg>
+          {/* Inside the window's content area: (203,75) to (597,323) of 800x450. */}
+          <img
+            src="/projects/cgs/play.webp"
+            alt="Deadzone running in a Cosmic Game Sanctuary tab on a paid trial, with the meter in the corner"
+            width={1600}
+            height={1000}
+            loading="lazy"
+            className="shot absolute rounded-b-md object-cover"
+            style={{ left: '25.375%', top: '16.67%', width: '49.25%', height: '55.11%' }}
+          />
         </div>
         <div className="md:order-1">
           <ProjectInfo project={project} index={index} />
