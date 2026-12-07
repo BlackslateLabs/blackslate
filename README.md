@@ -17,7 +17,7 @@ Deployed on Vercel. `vercel.json` rewrites every path to `index.html` so client 
 
 ## Adding a project
 
-1. Add an entry to `src/data/projects.ts`: tagline, links, highlights, stack, demo video id. The project page at `/projects/<slug>` is built from it.
+1. Add an entry to `src/data/projects.ts`: tagline, links, highlights, stack, demo video id, gallery screenshots. The project page at `/projects/<slug>` is built from it.
 2. For a scroll scene on the home page, add a component in `src/components/scenes/` (copy `CgsScene.tsx` as a starting point) and register it in `SCENES` in `src/pages/Home.tsx`. A project with no scene still gets its page.
 3. Put media in `public/projects/<slug>/`.
 
