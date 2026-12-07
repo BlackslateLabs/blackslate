@@ -37,7 +37,7 @@ export function Gallery({ shots }: { shots: Shot[] }) {
         ref={dialog}
         onClose={() => setOpen(null)}
         onClick={(e) => e.target === dialog.current && dialog.current?.close()}
-        className="m-auto max-h-[92svh] max-w-[min(1200px,94vw)] bg-transparent p-0 backdrop:bg-slate/90"
+        className="m-auto max-h-[92svh] max-w-[min(1200px,94vw)] bg-transparent p-0"
       >
         {open && (
           <figure className="flex flex-col gap-3">
