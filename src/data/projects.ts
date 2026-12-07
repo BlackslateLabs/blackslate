@@ -76,6 +76,36 @@ export const projects: Project[] = [
       { src: '/projects/cgs/studio.webp', w: 1600, h: 1089, alt: 'A studio page with its games, ENS name and team' },
     ],
   },
+  {
+    slug: 'pinky',
+    name: 'Pinky Swear',
+    tagline: 'Short-term credit for AI agents. Their own wallet keeps the promise.',
+    url: 'https://pinky-swear.blackslate.me',
+    tags: ['Base Sepolia', 'Bloxchain', 'Agents'],
+    event: 'ETHGlobal Agentic Markets',
+    links: [
+      { label: 'Live dashboard', href: 'https://pinky-swear.blackslate.me/#live' },
+      { label: 'Submission + demo', href: 'https://ethglobal.com/showcase/pinky-swear-gcya6' },
+      { label: 'Source', href: 'https://github.com/BlackslateLabs/pinky-swear' },
+    ],
+    highlights: [
+      { title: 'Borrow without a blank cheque', body: 'No lender hands money to a bot that can send it anywhere. So for the length of the loan, the agent puts enforceable rules on its own Bloxchain account.' },
+      { title: 'Routine payments go straight through', body: 'The agent signs, and a restricted Controller checks the recipient, the routine cap and the cash reserve before it relays anything.' },
+      { title: 'Sensitive ones wait for the lender', body: 'Paying a new vendor becomes a time-locked request that only the lender can approve or cancel.' },
+      { title: 'No quiet way out', body: 'Swapping out the Controller to dodge the rules is a visible 24-hour request, and it counts as a default.' },
+      { title: 'Recovery has a ceiling', body: 'On default the lender can collect at most what is owed, and nobody gets an unchecked key. Repay, and the rules come off.' },
+      { title: 'The model never touches money', body: 'Gemini picks which financing offer to take. Deterministic checks and the contracts decide every payment.' },
+    ],
+    stack: ['Solidity', 'Foundry', 'Bloxchain', 'Base Sepolia', 'viem', 'TypeScript', 'Gemini', 'React 19', 'Vite'],
+    gallery: [
+      { src: '/projects/pinky/landing.webp', w: 1280, h: 720, alt: 'The landing page' },
+      { src: '/projects/pinky/live-sandbox.webp', w: 1600, h: 900, alt: 'Try to break it: a refused payment, simulated against the live contracts' },
+      { src: '/projects/pinky/live-agent.webp', w: 1600, h: 900, alt: "The agent's choice of offer" },
+      { src: '/projects/pinky/live-accounts.webp', w: 1600, h: 900, alt: 'Accounts A and B, read from Base Sepolia' },
+      { src: '/projects/pinky/live-payments.webp', w: 1600, h: 900, alt: 'The payments feed' },
+      { src: '/projects/pinky/live-loans.webp', w: 1600, h: 900, alt: 'Every loan, its state and what is still owed' },
+    ],
+  },
 ]
 
 export type Member = { name: string; links: Link[] }
