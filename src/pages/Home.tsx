@@ -1,9 +1,10 @@
 import { Hero } from '../components/Hero'
 import { CgsScene } from '../components/scenes/CgsScene'
 import { LdgbScene } from '../components/scenes/LdgbScene'
+import { PinkyScene } from '../components/scenes/PinkyScene'
 import { projects } from '../data/projects'
 
-const SCENES = { ldgb: LdgbScene, cgs: CgsScene } as const
+const SCENES = { ldgb: LdgbScene, cgs: CgsScene, pinky: PinkyScene } as const
 
 export function Home() {
   return (
