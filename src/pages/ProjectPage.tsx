@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { DemoVideo } from '../components/DemoVideo'
+import { Gallery } from '../components/Gallery'
 import { projects } from '../data/projects'
 import { useReveal } from '../lib/useReveal'
 
@@ -81,6 +82,15 @@ export function ProjectPage() {
           ))}
         </ol>
       </section>
+
+      {project.gallery && (
+        <section className="flex flex-col gap-10" aria-labelledby="shots">
+          <h2 id="shots" data-write className="chalk inline-block self-start font-hand text-4xl text-chalk-pink">
+            pinned to the board
+          </h2>
+          <Gallery shots={project.gallery} />
+        </section>
+      )}
 
       <section className="flex flex-col gap-6" aria-labelledby="stack">
         <h2 id="stack" data-write className="chalk inline-block self-start font-hand text-4xl text-chalk-pink">
