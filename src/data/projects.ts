@@ -1,5 +1,8 @@
 export type Link = { label: string; href: string }
 
+/** A screenshot: path under public/, its pixel size, and a caption that doubles as alt text. */
+export type Shot = { src: string; w: number; h: number; alt: string }
+
 export type Project = {
   slug: string
   name: string
@@ -13,6 +16,7 @@ export type Project = {
   links: Link[]
   highlights: { title: string; body: string }[]
   stack: string[]
+  gallery?: Shot[]
 }
 
 // Copy is paraphrased from each project's own README.
@@ -61,6 +65,16 @@ export const projects: Project[] = [
       { title: 'Your keys stay yours', body: 'The server builds the transfer; the buyer signs it in the tab. Nobody hands their wallet to a shop.' },
     ],
     stack: ['React 19', 'Vite', 'Tailwind v4', 'Hedera', 'Sepolia', 'Privy', 'x402', 'IPFS', 'Groq'],
+    gallery: [
+      { src: '/projects/cgs/catalog.webp', w: 1600, h: 810, alt: 'The catalog' },
+      { src: '/projects/cgs/play.webp', w: 1600, h: 1000, alt: 'Deadzone on a paid trial, meter in the corner' },
+      { src: '/projects/cgs/listing.webp', w: 1600, h: 1278, alt: 'A listing with its buy box, trial credit and revenue split' },
+      { src: '/projects/cgs/checkout.webp', w: 1600, h: 1000, alt: 'Checkout, with trial credit taken off the price' },
+      { src: '/projects/cgs/money.webp', w: 1600, h: 1360, alt: 'My money: earnings, wallet and claimable shares' },
+      { src: '/projects/cgs/agent.webp', w: 1600, h: 950, alt: 'Setting up the buying agent' },
+      { src: '/projects/cgs/publish.webp', w: 1600, h: 889, alt: 'Publishing starts with dropping in a build' },
+      { src: '/projects/cgs/studio.webp', w: 1600, h: 1089, alt: 'A studio page with its games, ENS name and team' },
+    ],
   },
 ]
 
