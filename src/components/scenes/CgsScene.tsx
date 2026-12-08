@@ -76,8 +76,8 @@ export function CgsScene({ project, index }: { project: Project; index: number }
 
   return (
     <section ref={root} id={project.slug} className="relative flex min-h-[100svh] items-center overflow-hidden py-20">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-6 md:grid-cols-[1fr_1.5fr] md:gap-12">
-        <div className="relative aspect-[16/9] w-full md:order-2">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-6 md:grid-cols-[1.5fr_1fr] md:gap-12">
+        <div className="relative aspect-[16/9] w-full">
           <svg ref={svg} viewBox="0 0 800 450" fill="none" stroke="#F2EFE6" strokeLinecap="round" strokeLinejoin="round" className="chalk absolute inset-0 h-full w-full" role="img" aria-label="Chalk sketch: a ringed planet over a shelf of games, with notes on the agent, team payouts, by-the-minute trials and in-tab play; one game is pulled off the shelf and plays in a browser tab.">
             <g className="sketch">
               <circle className="saturn" cx="400" cy="110" r="38" strokeWidth="3" />
@@ -121,9 +121,7 @@ export function CgsScene({ project, index }: { project: Project; index: number }
             style={{ left: '25.375%', top: '16.67%', width: '49.25%', height: '55.11%' }}
           />
         </div>
-        <div className="md:order-1">
-          <ProjectInfo project={project} index={index} />
-        </div>
+        <ProjectInfo project={project} index={index} />
       </div>
     </section>
   )
