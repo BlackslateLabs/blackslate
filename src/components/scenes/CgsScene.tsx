@@ -112,12 +112,12 @@ export function CgsScene({ project, index }: { project: Project; index: number }
           </svg>
           {/* Inside the window's content area: (203,75) to (597,323) of 800x450. */}
           <img
-            src="/projects/cgs/play.webp"
-            alt="Deadzone running in a Cosmic Game Sanctuary tab on a paid trial, with the meter in the corner"
+            src="/projects/cgs/catalog.webp"
+            alt="The Cosmic Game Sanctuary catalog"
             width={1600}
-            height={1000}
+            height={810}
             loading="lazy"
-            className="shot absolute rounded-b-md object-cover"
+            className="shot absolute rounded-b-md object-cover object-top"
             style={{ left: '25.375%', top: '16.67%', width: '49.25%', height: '55.11%' }}
           />
         </div>
