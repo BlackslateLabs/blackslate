@@ -137,11 +137,7 @@ export function LdgbScene({ project, index }: { project: Project; index: number 
             <video ref={video} src="/projects/ldgb/attract.mp4" poster="/projects/ldgb/attract.jpg" muted loop playsInline preload="none" className="h-full w-full object-cover" aria-label="Lil Dudes Go Brr gameplay" />
           </div>
         </div>
-        <ProjectInfo
-          project={project}
-          index={index}
-          title={<img src="/projects/ldgb/logo.webp" alt={project.name} width={1100} height={794} className="w-56 md:w-72" />}
-        />
+        <ProjectInfo project={project} index={index} />
       </div>
     </section>
   )
