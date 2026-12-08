@@ -1,20 +1,34 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Shot } from '../data/projects'
 import { tap, unlock } from '../lib/chalkAudio'
+import { lockScroll } from '../lib/scroll'
 
 const TILT = [-1.4, 1.1, -0.6, 1.5, -1, 0.7]
 
 /** Screenshots pinned to the board. Click one to see it full size. */
 export function Gallery({ shots }: { shots: Shot[] }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+  const closeBtn = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState<Shot | null>(null)
 
   const show = (s: Shot) => {
     unlock()
     tap(0.6)
     setOpen(s)
-    dialog.current?.showModal()
   }
+
+  // A plain overlay, not a <dialog>: the top layer would sit above the chalk cursor.
+  useEffect(() => {
+    if (!open) return
+    lockScroll(true)
+    closeBtn.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      lockScroll(false)
+    }
+  }, [open])
 
   return (
     <>
@@ -33,24 +47,27 @@ export function Gallery({ shots }: { shots: Shot[] }) {
         ))}
       </ul>
 
-      <dialog
-        ref={dialog}
-        onClose={() => setOpen(null)}
-        onClick={(e) => e.target === dialog.current && dialog.current?.close()}
-        className="m-auto max-h-[92svh] max-w-[min(1200px,94vw)] bg-transparent p-0"
-      >
-        {open && (
-          <figure className="flex flex-col gap-3">
-            <img src={open.src} alt={open.alt} width={open.w} height={open.h} className="max-h-[80svh] w-auto rounded-sm object-contain" />
-            <figcaption className="flex items-center justify-between gap-4 font-hand text-2xl text-chalk">
-              {open.alt}
-              <button type="button" onClick={() => dialog.current?.close()} className="min-h-11 shrink-0 rounded-full border border-dust/40 px-4 font-sans text-sm font-semibold hover:border-chalk">
-                Close
-              </button>
-            </figcaption>
-          </figure>
+      {open &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={open.alt}
+            onClick={(e) => e.target === e.currentTarget && setOpen(null)}
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-slate/95 p-4 backdrop-blur-sm"
+          >
+            <figure className="flex max-h-full max-w-[min(1200px,94vw)] flex-col gap-3">
+              <img src={open.src} alt={open.alt} width={open.w} height={open.h} className="max-h-[80svh] w-auto rounded-sm object-contain" />
+              <figcaption className="flex items-center justify-between gap-4 font-hand text-2xl text-chalk">
+                {open.alt}
+                <button ref={closeBtn} type="button" onClick={() => setOpen(null)} className="min-h-11 shrink-0 rounded-full border border-dust/40 px-4 font-sans text-sm font-semibold hover:border-chalk">
+                  Close
+                </button>
+              </figcaption>
+            </figure>
+          </div>,
+          document.body,
         )}
-      </dialog>
     </>
   )
 }

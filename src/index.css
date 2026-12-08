@@ -56,19 +56,6 @@ body {
   }
 }
 
-/* Dialogs sit in the top layer, above the chalk cursor: give them a real one. */
-dialog,
-dialog * {
-  cursor: auto !important;
-}
-dialog button {
-  cursor: pointer !important;
-}
-dialog::backdrop {
-  background: rgb(20 28 25 / 0.94);
-  backdrop-filter: blur(4px);
-}
-
 @keyframes chalk-pulse {
   0%, 100% { opacity: 0.45; }
   50% { opacity: 1; }
