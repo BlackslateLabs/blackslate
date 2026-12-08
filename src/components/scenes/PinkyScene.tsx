@@ -140,10 +140,10 @@ export function PinkyScene({ project, index }: { project: Project; index: number
           </svg>
           {/* Inside the frame: (163,43) to (637,307) of 800x450. */}
           <img
-            src="/projects/pinky/live-sandbox.webp"
-            alt="Pinky Swear's Try to break it page: a payment to an unknown address, refused by the live contracts"
-            width={1600}
-            height={900}
+            src="/projects/pinky/landing.webp"
+            alt="The Pinky Swear landing page"
+            width={1280}
+            height={720}
             loading="lazy"
             className="shot absolute rounded-md object-cover object-top"
             style={{ left: '20.375%', top: '9.56%', width: '59.25%', height: '58.67%' }}
